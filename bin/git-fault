@@ -5,5 +5,10 @@
 
 # TODO flag for the max number of users to display
 
+if [ $# -eq 0 ]; then
+  echo -e "ERROR: Must pass a filename.\n\n\t\$ git fault <filename>\n" >&2
+  exit 1
+fi
+
 # http://www.commandlinefu.com/commands/view/3889/prints-per-line-contribution-per-author-for-a-git-repository
 git ls-files -z -- "$1" | xargs -0 -n 1 git blame -w -C -M --line-porcelain -- | sed -n 's/^author //p' | LC_ALL='C' sort -f | uniq -ic | sort -nr
