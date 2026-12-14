@@ -23,4 +23,15 @@ describe 'git-clean-local-branches' do
     execute('git clean-local-branches 2>&1')
     expect(local_branches).to contain_exactly('base', 'current', 'main')
   end
+
+  it "keeps unreachable objects, so that dropped stashes can be recovered" do
+    execute('git config init.defaultBranch main')
+    `echo "some work" > file.txt`
+    `git add file.txt`
+    `git stash --quiet`
+    stash = `git rev-parse stash`.strip
+    `git stash drop --quiet`
+    execute('git clean-local-branches 2>&1')
+    expect(execute("git cat-file -t #{stash}")).to eq("commit\n")
+  end
 end

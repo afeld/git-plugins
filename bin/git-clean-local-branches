@@ -1,8 +1,6 @@
 #!/bin/bash
 # Remove local branches merged into the primary one.
 
-git prune
-
 REMOTE=$(git upstream-remote)
 BRANCH=$(git primary-branch)
 CURRENT=$(git current-branch)
