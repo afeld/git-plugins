@@ -64,6 +64,20 @@ describe 'git-clean-remote-branches' do
     expect(remote_branches).to include('main', 'current')
   end
 
+  it "keeps long-lived branches, even when merged" do
+    long_lived = %w[dev develop development gh-pages master prod production release/1.0 stage staging]
+    long_lived.each { |branch| `git push --quiet origin main:#{branch} 2>&1` }
+    execute('git clean-remote-branches 2>&1')
+    expect(remote_branches).to include(*long_lived)
+  end
+
+  it "deletes merged branches that only resemble long-lived ones" do
+    lookalikes = %w[develop-fix fix/production releases]
+    lookalikes.each { |branch| `git push --quiet origin main:#{branch} 2>&1` }
+    execute('git clean-remote-branches 2>&1')
+    expect(remote_branches).not_to include(*lookalikes)
+  end
+
   it "keeps the current branch's upstream when its name differs" do
     `git push --quiet -u origin current:elsewhere 2>&1`
     execute('git clean-remote-branches 2>&1')
