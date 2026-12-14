@@ -24,6 +24,12 @@ def init_repo
   `git init --quiet`
 end
 
+def commit_file(name)
+  File.write("#{name}.txt", "#{name}\n")
+  `git add #{name}.txt`
+  `git commit --quiet -m #{name}`
+end
+
 def execute(command)
   # ensure the scripts from this repository are used
   script_path = File.join(File.dirname(__FILE__), '..', 'bin')
