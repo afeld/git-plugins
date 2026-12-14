@@ -16,11 +16,6 @@ jobs:
           ruby-version: 2.0.0
           bundler-cache: true
 
-      - name: Configure Git
-        run: |
-          git config --global user.email "tester@example.com"
-          git config --global user.name "Sally Tester"
-
       - name: Run RSpec
         run: bundle exec rspec
 

@@ -2,6 +2,12 @@ require 'fileutils'
 
 WORKING_DIR = File.expand_path('../../tmp/scratch', __FILE__)
 
+# ignore the machine's Git config, so that settings like push.default can't change the results
+ENV['GIT_CONFIG_GLOBAL'] = File::NULL
+ENV['GIT_CONFIG_NOSYSTEM'] = '1'
+ENV['GIT_AUTHOR_NAME'] = ENV['GIT_COMMITTER_NAME'] = 'Sally Tester'
+ENV['GIT_AUTHOR_EMAIL'] = ENV['GIT_COMMITTER_EMAIL'] = 'tester@example.com'
+
 RSpec.configure do |config|
   config.order = 'random'
   config.raise_errors_for_deprecations!
@@ -15,7 +21,7 @@ end
 def init_repo
   FileUtils.mkdir_p(WORKING_DIR)
   Dir.chdir(WORKING_DIR)
-  `git init`
+  `git init --quiet`
 end
 
 def execute(command)
