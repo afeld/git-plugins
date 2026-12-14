@@ -33,6 +33,8 @@ git ca -m "fixed stuff"
 git pr
 ```
 
+`git pr` is an alias for the [GitHub CLI](https://cli.github.com/), which you'll need to install.
+
 So much easier! :zap:
 
 ## Setup
@@ -74,7 +76,7 @@ To use the [workflow](#example-workflow) described above, run the following to s
 ```bash
 git config --global alias.ca commit-all
 git config --global alias.f create-feature-branch
-git config --global alias.pr create-pull-request
+git config --global alias.pr '!gh pr create --web'
 ```
 
 ## Development
