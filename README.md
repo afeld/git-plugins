@@ -37,6 +37,8 @@ So much easier! :zap:
 
 ## Setup
 
+Requires Git 2.48 or newer.
+
 ```bash
 git clone git@github.com:afeld/git-plugins.git
 ```
@@ -74,6 +76,29 @@ git config --global alias.ca commit-all
 git config --global alias.f create-feature-branch
 git config --global alias.pr create-pull-request
 ```
+
+## Development
+
+The specs run each script against throwaway repositories in `tmp/`. CI runs them, along with [ShellCheck](https://www.shellcheck.net/), on pull requests and pushes to `main`.
+
+1. Install the Ruby version in [`.ruby-version`](.ruby-version).
+1. Install dependencies.
+
+   ```bash
+   bundle install
+   ```
+
+1. Run the specs.
+
+   ```bash
+   bundle exec rspec
+   ```
+
+1. Lint the scripts.
+
+   ```bash
+   shellcheck bin/*
+   ```
 
 ## See Also
 
