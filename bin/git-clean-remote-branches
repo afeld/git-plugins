@@ -12,5 +12,7 @@ BRANCH=$(git primary-branch)
 CURRENT=$(git branch --show-current)
 # its upstream may have a different name
 UPSTREAM=$(git rev-parse --abbrev-ref '@{upstream}' 2>/dev/null)
-# -r so that an empty list doesn't run a bare `git push origin`, as GNU xargs otherwise would
-git branch -r --merged "$REMOTE/$BRANCH" | grep origin/ | grep -v HEAD | grep -vFx -e "  origin/$BRANCH" -e "  origin/$CURRENT" -e "  $UPSTREAM" | sed "s/^[^\/]*\//:/" | xargs -r git push origin
+# -r so that an empty list doesn't run `git push origin --delete` without any branches, as GNU xargs otherwise would
+git for-each-ref --merged "$REMOTE/$BRANCH" --format='%(refname:lstrip=3)' refs/remotes/origin |
+  grep -vFx -e HEAD -e "$BRANCH" -e "$CURRENT" -e "${UPSTREAM#origin/}" |
+  xargs -r git push origin --delete

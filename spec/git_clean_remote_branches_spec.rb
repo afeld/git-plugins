@@ -37,6 +37,13 @@ describe 'git-clean-remote-branches' do
     expect(remote_branches).to eq(['main'])
   end
 
+  it "deletes merged branches whose names contain HEAD or origin/" do
+    `git push --quiet origin main:update-HEAD 2>&1`
+    `git push --quiet origin main:fix/origin/thing 2>&1`
+    execute('git clean-remote-branches 2>&1')
+    expect(remote_branches).not_to include('update-HEAD', 'fix/origin/thing')
+  end
+
   it "keeps the primary and current branches" do
     execute('git clean-remote-branches 2>&1')
     expect(remote_branches).to include('main', 'current')
