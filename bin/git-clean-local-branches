@@ -3,6 +3,8 @@
 
 REMOTE=$(git upstream-remote)
 BRANCH=$(git primary-branch)
-CURRENT=$(git branch --show-current)
+# branches checked out in a worktree, including the current one, can't be deleted
 # -D, since -d would refuse to delete branches that aren't also merged into the current one
-git for-each-ref --merged "${REMOTE:+$REMOTE/}$BRANCH" --format='%(refname:short)' refs/heads | grep -vFx -e "$BRANCH" -e "$CURRENT" | xargs -r -n 1 git branch -D
+git for-each-ref --merged "${REMOTE:+$REMOTE/}$BRANCH" --omit-empty --format='%(if)%(worktreepath)%(then)%(else)%(refname:lstrip=2)%(end)' refs/heads |
+  grep -vFx "$BRANCH" |
+  xargs -r -n 1 git branch -D

@@ -24,6 +24,14 @@ describe 'git-clean-local-branches' do
     expect(local_branches).to contain_exactly('base', 'current', 'main')
   end
 
+  it "skips branches checked out in other worktrees" do
+    execute('git config init.defaultBranch main')
+    `git worktree add --quiet .git/elsewhere merged 2>&1`
+    output = execute('git clean-local-branches 2>&1')
+    expect(output).not_to include('error')
+    expect(local_branches).to include('merged')
+  end
+
   it "keeps unreachable objects, so that dropped stashes can be recovered" do
     execute('git config init.defaultBranch main')
     `echo "some work" > file.txt`
