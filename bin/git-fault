@@ -6,4 +6,4 @@
 # TODO flag for the max number of users to display
 
 # http://www.commandlinefu.com/commands/view/3889/prints-per-line-contribution-per-author-for-a-git-repository
-git ls-files "$1" | xargs -n1 git blame -w -C -M --line-porcelain | sed -n 's/^author //p' | LC_ALL='C' sort -f | uniq -ic | sort -nr
+git ls-files -z -- "$1" | xargs -0 -n 1 git blame -w -C -M --line-porcelain -- | sed -n 's/^author //p' | LC_ALL='C' sort -f | uniq -ic | sort -nr
