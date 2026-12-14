@@ -7,4 +7,9 @@
 git remote prune origin
 # exclude primary branch
 BRANCH=$(git primary-branch)
-git branch -r --merged | grep origin/ | grep -v "HEAD\|$BRANCH" | sed "s/^[^\/]*\//:/" | xargs git push origin
+# the current branch always counts as merged into itself, and deleting it from the remote closes its pull request
+CURRENT=$(git current-branch)
+# its upstream may have a different name
+UPSTREAM=$(git rev-parse --abbrev-ref '@{upstream}' 2>/dev/null)
+# -r so that an empty list doesn't run a bare `git push origin`, as GNU xargs otherwise would
+git branch -r --merged | grep origin/ | grep -v "HEAD\|$BRANCH" | grep -vFx -e "  origin/$CURRENT" -e "  $UPSTREAM" | sed "s/^[^\/]*\//:/" | xargs -r git push origin
