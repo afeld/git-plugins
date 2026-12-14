@@ -43,6 +43,12 @@ describe 'git-create-pull-request' do
     expect(remote_head('feature')).to eq(execute('git rev-parse HEAD').strip)
   end
 
+  it "refuses to push a detached HEAD" do
+    `git checkout --quiet --detach`
+    create_pull_request
+    expect($?).not_to be_success
+  end
+
   it "refuses to push the primary branch" do
     main = remote_head('main')
     `git commit --quiet --allow-empty -m "straight to main"`

@@ -31,6 +31,12 @@ describe 'git-clean-remote-branches' do
     expect(remote_branches).not_to include('merged')
   end
 
+  it "deletes merged branches with a detached HEAD" do
+    `git checkout --quiet --detach`
+    execute('git clean-remote-branches 2>&1')
+    expect(remote_branches).to eq(['main'])
+  end
+
   it "keeps the primary and current branches" do
     execute('git clean-remote-branches 2>&1')
     expect(remote_branches).to include('main', 'current')

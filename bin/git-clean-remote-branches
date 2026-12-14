@@ -9,7 +9,7 @@ if [ "$REMOTE" != origin ]; then
 fi
 BRANCH=$(git primary-branch)
 # a current branch with no commits of its own counts as merged, and deleting it from the remote closes its pull request
-CURRENT=$(git current-branch)
+CURRENT=$(git branch --show-current)
 # its upstream may have a different name
 UPSTREAM=$(git rev-parse --abbrev-ref '@{upstream}' 2>/dev/null)
 # -r so that an empty list doesn't run a bare `git push origin`, as GNU xargs otherwise would
