@@ -1,9 +1,12 @@
 #!/bin/bash
 # Remove remote branches merged into the primary one (origin only).
 
-# origin
-git remote prune origin
 REMOTE=$(git upstream-remote)
+# fetch rather than only prune, so that a branch with new commits isn't judged by its old position
+git fetch --prune origin || exit
+if [ "$REMOTE" != origin ]; then
+  git fetch --prune "$REMOTE" || exit
+fi
 BRANCH=$(git primary-branch)
 # a current branch with no commits of its own counts as merged, and deleting it from the remote closes its pull request
 CURRENT=$(git current-branch)

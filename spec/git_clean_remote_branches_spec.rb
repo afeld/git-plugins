@@ -17,6 +17,15 @@ describe 'git-clean-remote-branches' do
     `git push --quiet -u origin current 2>&1`
   end
 
+  it "keeps a branch that got new commits since the last fetch" do
+    other = File.join(WORKING_DIR, '.git', 'other')
+    `git clone --quiet --branch merged #{File.join(WORKING_DIR, '.git', 'remote.git')} #{other} 2>&1`
+    `git -C #{other} commit --quiet --allow-empty -m "someone else's work"`
+    `git -C #{other} push --quiet origin merged 2>&1`
+    execute('git clean-remote-branches 2>&1')
+    expect(remote_branches).to include('merged')
+  end
+
   it "deletes merged branches" do
     execute('git clean-remote-branches 2>&1')
     expect(remote_branches).not_to include('merged')
