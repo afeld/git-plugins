@@ -1,0 +1,17 @@
+#!/bin/bash
+# Print which of the given branches add nothing to the base one, including those that were squash-merged or rebased into it.
+#
+#   $ git merged-branches <base> <branch>...
+BASE=$1
+shift
+BASE_TREE=$(git rev-parse --verify --quiet "$BASE^{tree}") || {
+  echo "ERROR: Unknown base branch: $BASE" >&2
+  exit 1
+}
+
+for BRANCH in "$@"; do
+  # merging a branch whose changes are already in the base leaves the base's files as they are; a conflict prints more than the tree
+  if [ "$(git merge-tree --write-tree "$BASE" "$BRANCH" 2>/dev/null)" = "$BASE_TREE" ]; then
+    echo "$BRANCH"
+  fi
+done

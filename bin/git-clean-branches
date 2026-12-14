@@ -1,5 +1,5 @@
 #!/bin/bash
-# Remove branches merged into the primary one, both local and remote (origin only).
+# Remove branches whose changes are all in the primary one, both local and remote (origin only).
 #
 # See also: https://github.com/arc90/git-sweep
 git clean-local-branches

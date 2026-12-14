@@ -5,10 +5,10 @@ describe 'git-clean-local-branches' do
 
   before do
     `git checkout --quiet -b main`
-    `git commit --quiet --allow-empty -m "foo"`
+    commit_file('foo')
     `git branch merged`
     `git checkout --quiet -b base`
-    `git commit --quiet --allow-empty -m "base"`
+    commit_file('base')
     `git checkout --quiet -b current`
   end
 
@@ -16,6 +16,20 @@ describe 'git-clean-local-branches' do
     execute('git config init.defaultBranch main')
     execute('git clean-local-branches 2>&1')
     expect(local_branches).not_to include('merged')
+  end
+
+  it "deletes squash-merged branches" do
+    execute('git config init.defaultBranch main')
+    `git checkout --quiet -b squashed main`
+    commit_file('one')
+    commit_file('two')
+    `git checkout --quiet main`
+    `git merge --quiet --squash squashed`
+    `git commit --quiet -m "squashed"`
+    commit_file('later')
+    `git checkout --quiet current`
+    execute('git clean-local-branches 2>&1')
+    expect(local_branches).not_to include('squashed')
   end
 
   it "keeps the primary branch, the current one, and those merged only into the current one" do

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Remove remote branches merged into the primary one (origin only).
+# Remove remote branches whose changes are all in the primary one, including squash-merged ones (origin only).
 
 REMOTE=$(git upstream-remote)
 # fetch rather than only prune, so that a branch with new commits isn't judged by its old position
@@ -13,6 +13,8 @@ CURRENT=$(git branch --show-current)
 # its upstream may have a different name
 UPSTREAM=$(git rev-parse --abbrev-ref '@{upstream}' 2>/dev/null)
 # -r so that an empty list doesn't run `git push origin --delete` without any branches, as GNU xargs otherwise would
-git for-each-ref --merged "$REMOTE/$BRANCH" --format='%(refname:lstrip=3)' refs/remotes/origin |
-  grep -vFx -e HEAD -e "$BRANCH" -e "$CURRENT" -e "${UPSTREAM#origin/}" |
+git for-each-ref --format='%(refname:short)' refs/remotes/origin |
+  grep -vFx -e origin -e "origin/$BRANCH" -e "origin/$CURRENT" -e "$UPSTREAM" |
+  xargs -r git merged-branches "$REMOTE/$BRANCH" |
+  sed 's|^origin/||' |
   xargs -r git push origin --delete

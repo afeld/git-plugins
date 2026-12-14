@@ -1,10 +1,11 @@
 #!/bin/bash
-# Remove local branches merged into the primary one.
+# Remove local branches whose changes are all in the primary one, including squash-merged ones.
 
 REMOTE=$(git upstream-remote)
 BRANCH=$(git primary-branch)
 # branches checked out in a worktree, including the current one, can't be deleted
-# -D, since -d would refuse to delete branches that aren't also merged into the current one
-git for-each-ref --merged "${REMOTE:+$REMOTE/}$BRANCH" --omit-empty --format='%(if)%(worktreepath)%(then)%(else)%(refname:lstrip=2)%(end)' refs/heads |
+git for-each-ref --omit-empty --format='%(if)%(worktreepath)%(then)%(else)%(refname:lstrip=2)%(end)' refs/heads |
   grep -vFx "$BRANCH" |
+  xargs -r git merged-branches "${REMOTE:+$REMOTE/}$BRANCH" |
+  # -D, since -d would refuse to delete branches that weren't merged in the usual way
   xargs -r -n 1 git branch -D

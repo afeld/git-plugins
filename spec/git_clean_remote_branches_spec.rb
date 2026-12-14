@@ -8,7 +8,7 @@ describe 'git-clean-remote-branches' do
     remote = File.join(WORKING_DIR, '.git', 'remote.git')
     `git init --quiet --bare #{remote}`
     `git checkout --quiet -b main`
-    `git commit --quiet --allow-empty -m "foo"`
+    commit_file('foo')
     `git remote add origin #{remote}`
     `git push --quiet -u origin main 2>&1`
     `git remote set-head origin main`
@@ -20,10 +20,25 @@ describe 'git-clean-remote-branches' do
   it "keeps a branch that got new commits since the last fetch" do
     other = File.join(WORKING_DIR, '.git', 'other')
     `git clone --quiet --branch merged #{File.join(WORKING_DIR, '.git', 'remote.git')} #{other} 2>&1`
-    `git -C #{other} commit --quiet --allow-empty -m "someone else's work"`
+    Dir.chdir(other) { commit_file('theirs') }
     `git -C #{other} push --quiet origin merged 2>&1`
     execute('git clean-remote-branches 2>&1')
     expect(remote_branches).to include('merged')
+  end
+
+  it "deletes squash-merged branches" do
+    `git checkout --quiet -b squashed main`
+    commit_file('one')
+    commit_file('two')
+    `git push --quiet origin squashed 2>&1`
+    `git checkout --quiet main`
+    `git merge --quiet --squash squashed`
+    `git commit --quiet -m "squashed"`
+    commit_file('later')
+    `git push --quiet origin main 2>&1`
+    `git checkout --quiet current`
+    execute('git clean-remote-branches 2>&1')
+    expect(remote_branches).not_to include('squashed')
   end
 
   it "deletes merged branches" do
@@ -56,7 +71,7 @@ describe 'git-clean-remote-branches' do
   end
 
   it "keeps a branch merged into the current one but not the primary one" do
-    `git commit --quiet --allow-empty -m "base"`
+    commit_file('base')
     `git push --quiet origin current:base 2>&1`
     `git checkout --quiet -b stacked`
     execute('git clean-remote-branches 2>&1')
@@ -67,7 +82,7 @@ describe 'git-clean-remote-branches' do
     upstream = File.join(WORKING_DIR, '.git', 'upstream.git')
     `git init --quiet --bare #{upstream}`
     `git remote add upstream #{upstream}`
-    `git commit --quiet --allow-empty -m "merged upstream"`
+    commit_file('merged-upstream')
     `git push --quiet origin current:merged-upstream 2>&1`
     `git push --quiet upstream current:main 2>&1`
     `git fetch --quiet upstream 2>&1`
