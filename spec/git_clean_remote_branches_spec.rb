@@ -32,4 +32,25 @@ describe 'git-clean-remote-branches' do
     execute('git clean-remote-branches 2>&1')
     expect(remote_branches).to include('elsewhere')
   end
+
+  it "keeps a branch merged into the current one but not the primary one" do
+    `git commit --quiet --allow-empty -m "base"`
+    `git push --quiet origin current:base 2>&1`
+    `git checkout --quiet -b stacked`
+    execute('git clean-remote-branches 2>&1')
+    expect(remote_branches).to include('base')
+  end
+
+  it "compares against the primary branch of the upstream remote" do
+    upstream = File.join(WORKING_DIR, '.git', 'upstream.git')
+    `git init --quiet --bare #{upstream}`
+    `git remote add upstream #{upstream}`
+    `git commit --quiet --allow-empty -m "merged upstream"`
+    `git push --quiet origin current:merged-upstream 2>&1`
+    `git push --quiet upstream current:main 2>&1`
+    `git fetch --quiet upstream 2>&1`
+    `git remote set-head upstream main`
+    execute('git clean-remote-branches 2>&1')
+    expect(remote_branches).not_to include('merged-upstream')
+  end
 end
