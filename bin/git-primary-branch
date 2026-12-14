@@ -7,7 +7,9 @@ if [ -z "$REMOTE" ]; then
   # no remotes; default to Git's default branch
   git var GIT_DEFAULT_BRANCH
 else
-  # get the default branch from the remote
-  # https://stackoverflow.com/a/44750379/358804
-  git symbolic-ref "refs/remotes/$REMOTE/HEAD" | sed "s@^refs/remotes/$REMOTE/@@"
+  # clone and fetch record the remote's default branch locally; ask the remote itself if that's missing
+  HEAD=$(git symbolic-ref --quiet --short "refs/remotes/$REMOTE/HEAD") ||
+    HEAD=$(git remote set-head "$REMOTE" --auto >/dev/null && git symbolic-ref --short "refs/remotes/$REMOTE/HEAD") ||
+    exit
+  echo "${HEAD#"$REMOTE"/}"
 fi

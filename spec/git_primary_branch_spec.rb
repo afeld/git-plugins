@@ -49,6 +49,26 @@ describe 'git-primary-branch' do
       end
     end
 
+    it "asks the remote when its HEAD isn't set locally" do
+      create_branches
+      create_clone
+      Dir.chdir(CLONE_DIR) do
+        `git remote set-head origin --delete`
+        expect(execute('git primary-branch')).to eq("master\n")
+      end
+    end
+
+    it "fails when the remote can't be reached and its HEAD isn't set locally" do
+      create_branches
+      create_clone
+      Dir.chdir(CLONE_DIR) do
+        `git remote set-head origin --delete`
+        `git remote set-url origin ../nonexistent`
+        expect(execute('git primary-branch 2>/dev/null')).to eq("")
+        expect($?).not_to be_success
+      end
+    end
+
     it "uses the primary branch when it's something arbitrary" do
       branch = random_branch_name
       create_branches(primary: branch, secondary: 'master')
