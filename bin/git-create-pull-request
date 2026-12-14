@@ -1,6 +1,6 @@
 #!/bin/bash
 # Open a pull request on GitHub for the current branch.
-REPO=$(git github-repo)
+REPO=$(git github-repo) || exit
 BRANCH=$(git current-branch) || exit
 if [ "$BRANCH" = "$(git primary-branch)" ]; then
   echo "ERROR: Can't open a pull request from the primary branch ($BRANCH)." >&2

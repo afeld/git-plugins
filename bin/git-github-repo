@@ -1,3 +1,11 @@
 #!/bin/bash
 # Returns the user/repo for the origin remote.
-git remote -v | grep "^origin.\+\(push\)" | awk '{print $2}' | perl -e 's/^(https:\/\/|git@)github.com[:\/](.+?)(\.git)?$/$2/' -pi
+URL=$(git remote get-url --push origin) || exit
+
+if [[ ! "$URL" =~ ^((https|ssh)://)?([^/@]+@)?github\.com[:/](.+)$ ]]; then
+  echo "ERROR: origin isn't a GitHub repository: $URL" >&2
+  exit 1
+fi
+
+REPO=${BASH_REMATCH[4]%/}
+echo "${REPO%.git}"
