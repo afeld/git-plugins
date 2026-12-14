@@ -37,6 +37,18 @@ describe 'git-primary-branch' do
       end
     end
 
+    # relies on fetch setting the remote's HEAD, as of Git 2.48
+    it "uses the primary branch of a remote that was added rather than cloned" do
+      branch = random_branch_name
+      create_branches(primary: branch)
+      `git init --quiet #{CLONE_DIR}`
+      Dir.chdir(CLONE_DIR) do
+        `git remote add origin #{WORKING_DIR}`
+        `git fetch --quiet origin 2>&1`
+        expect(execute('git primary-branch')).to eq("#{branch}\n")
+      end
+    end
+
     it "uses the primary branch when it's something arbitrary" do
       branch = random_branch_name
       create_branches(primary: branch, secondary: 'master')

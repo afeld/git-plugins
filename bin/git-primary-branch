@@ -5,7 +5,7 @@ REMOTE=$(git upstream-remote)
 
 if [ -z "$REMOTE" ]; then
   # no remotes; default to Git's default branch
-  git config init.defaultBranch || echo "master"
+  git var GIT_DEFAULT_BRANCH
 else
   # get the default branch from the remote
   # https://stackoverflow.com/a/44750379/358804
